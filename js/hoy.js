@@ -14,8 +14,8 @@ export function buildToday(){
   };
   levelButtons($('[data-k="morning.level"]'), "morning.level");
   levelButtons($('[data-k="night.level"]'), "night.level");
-  $('[data-list="morning"]').innerHTML = MORNING.map(([k,t])=>`<li><button class="dot" data-path="morning.items.${k}" data-bool aria-pressed="false" aria-label="${t}"></button>${t}</li>`).join("");
-  $('[data-list="night"]').innerHTML = NIGHT.map(([k,t])=>`<li><button class="dot" data-path="night.items.${k}" data-bool aria-pressed="false" aria-label="${t}"></button>${t}</li>`).join("");
+  $('[data-list="morning"]').innerHTML = MORNING.map(([k,t])=>`<li><button class="dot" data-path="morning.items.${k}" data-bool aria-pressed="false" aria-label="${t}"></button><span class="rt">${t}</span></li>`).join("");
+  $('[data-list="night"]').innerHTML = NIGHT.map(([k,t])=>`<li><button class="dot" data-path="night.items.${k}" data-bool aria-pressed="false" aria-label="${t}"></button><span class="rt">${t}</span></li>`).join("");
   $("#energy").innerHTML = ENERGY.map(([v,t,c])=>`<button class="chip" data-path="energy" data-val="${v}" style="--sel:${c}" aria-pressed="false">${battery(v)}${t}</button>`).join("");
   $("#mood").innerHTML = MOOD.map(([t,c])=>`<button class="chip" data-path="mood" data-str="${t}" style="--sel:${c}" aria-pressed="false">${face(t)}${t}</button>`).join("");
   $("#tea").innerHTML = TEAS.map(t=>`<button class="chip" data-path="tea.${t}" data-bool style="--sel:#d8c3a5" aria-pressed="false">${t}</button>`).join("");

@@ -75,3 +75,5 @@ table.wk{border-collapse:collapse;width:100%;min-width:560px}
 .bars div.empty{background:none;border-style:dashed;border-color:var(--line)}
 .blabels{display:flex;gap:3px;font-size:13px;color:var(--soft)}.blabels span{flex:1;text-align:center}
 .kpis{display:flex;flex-wrap:wrap;gap:16px}.kpis p{margin:0}
+.items li.opt .rt{color:var(--soft)}
+.items li.opt .rt::after{content:" (opcional)";font-size:.85em}

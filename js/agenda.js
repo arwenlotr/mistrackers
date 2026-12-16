@@ -4,6 +4,7 @@ import {$, key, fromKey, addDays, get, setPath, hm, evDate, cleanId} from "./uti
 import {S} from "./estado.js";
 import {api, configured} from "./api.js";
 import {scheduleSave} from "./hoy.js";
+import {paintRoutines} from "./rutinas.js";
 
 let calTimer = null, calSeq = 0;
 
@@ -131,4 +132,5 @@ export function paintEvents(){
   $("#cmBlocks").textContent = cm.length;
   $("#cmHours").textContent = String(cm.reduce((a,c)=>a+(Number(c.hours)||0),0)).replace(".",",");
   $("#spDone").textContent = Object.values(doc.sport||{}).filter(Boolean).length;
+  paintRoutines();
 }
