@@ -49,14 +49,14 @@ export function loadCalendar(k){
 }
 
 // progreso de una rutina según los checks del apartado de rutinas:
-// todo hecho → ✓, la mitad o más → medio círculo, algo → punto, nada → círculo vacío
+// (solo los pasos obligatorios) todo hecho → ✓, la mitad o más → medio círculo, algo → punto, nada → círculo vacío
 function routineMark(kind){
   const items = stepKeys(kind);
   const done = items.filter(k=>get(S.doc, `${kind}.items.${k}`)).length, pct = done / items.length;
   const state = pct>=1 ? "full" : pct>=0.5 ? "half" : done ? "some" : "none";
   const sp = document.createElement("span");
   sp.className = "prog " + state; sp.setAttribute("role","img");
-  sp.setAttribute("aria-label", `${kind==="morning"?"rutina de mañana":"rutina de noche"}: ${done} de ${items.length} hechos`);
+  sp.setAttribute("aria-label", `${kind==="morning"?"rutina de mañana":"rutina de noche"}: ${done} de ${items.length} obligatorios hechos`);
   sp.title = `${done} de ${items.length}`;
   return sp;
 }
