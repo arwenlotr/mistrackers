@@ -31,26 +31,26 @@ function doGet(e) {
   const done = ids(p.done), undone = ids(p.undone);
   let msg = '✓ Tareas sincronizadas.';
   if (done.length || undone.length) {
-    const cal = CalendarApp.getCalendarsByName(CAL_NAME)[0];
-    if (cal) {
-      const now = new Date();
-      const evs = cal.getEvents(new Date(now.getFullYear() - 2, 0, 1), new Date(now.getFullYear() + 3, 0, 1));
-      const byId = {};
-      evs.forEach(ev => { byId[ev.getId().split('@')[0]] = ev; });
-      const apply = (id, completed) => {
-        const ev = byId[id]; if (!ev) return;
-        const taskId = ev.getTag('taskId'), listId = ev.getTag('listId');
-        if (!taskId || !listId) return;
-        Tasks.Tasks.patch(completed ? { status: 'completed' } : { status: 'needsAction', completed: null }, listId, taskId);
-      };
-      done.forEach(id => apply(id, true));
-      undone.forEach(id => apply(id, false));
-      msg = done.length ? '✓ Tarea completada en Google.' : '↺ Tarea pendiente otra vez en Google.';
-    }
+    done.forEach(id => marcarTarea(id, true));
+    undone.forEach(id => marcarTarea(id, false));
+    msg = done.length ? '✓ Tarea completada en Google.' : '↺ Tarea pendiente otra vez en Google.';
   }
   sincronizar();
   return HtmlService.createHtmlOutput(
     '<p style="font:20px sans-serif;text-align:center;margin-top:40px">' + msg + '<br><small>El tracker cerrará esta ventana en unos segundos.</small></p>');
+}
+
+// Marca (o desmarca) en Google Tasks la tarea de un evento del calendario "Tareas de Google".
+function marcarTarea(eventId, completed) {
+  const cal = CalendarApp.getCalendarsByName(CAL_NAME)[0];
+  if (!cal) return;
+  const now = new Date();
+  const ev = cal.getEvents(new Date(now.getFullYear() - 2, 0, 1), new Date(now.getFullYear() + 3, 0, 1))
+    .find(x => x.getId().split('@')[0] === eventId);
+  if (!ev) return;
+  const taskId = ev.getTag('taskId'), listId = ev.getTag('listId');
+  if (!taskId || !listId) return;
+  Tasks.Tasks.patch(completed ? { status: 'completed' } : { status: 'needsAction', completed: null }, listId, taskId);
 }
 
 function sincronizar() {
