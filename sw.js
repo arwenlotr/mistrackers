@@ -1,7 +1,7 @@
 // Service worker: guarda la app para abrirla rápido y sin conexión.
 // Los datos siempre van al script de Google (no se guardan aquí).
 // Cambia VERSION en cada subida: así la app abierta detecta la versión nueva y ofrece recargar.
-const VERSION = "2026-12-16.9";
+const VERSION = "2026-12-16.10";
 const CACHE = "mistrackers-" + VERSION;
 const APP = [
   "./", "index.html", "manifest.webmanifest", "css/estilos.css",

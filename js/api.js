@@ -46,6 +46,18 @@ export const api = {
     return {importados: Object.keys(map).filter(k=>k!=="ajustes").length, calendarios: nCal};
   },
 
+  // calendarios de tu cuenta, para elegirlos en ⚙
+  calendarList: async () => {
+    const out = []; let pt = "";
+    do{ const r = await gfetch(`${CAL}/users/me/calendarList?maxResults=250${pt?"&pageToken="+pt:""}`); out.push(...(r.items||[]).map(c=>({id:c.id, summary:c.summaryOverride||c.summary}))); pt = r.nextPageToken || ""; }while(pt);
+    return out;
+  },
+  getCalendars: async () => { const a = await getDoc("ajustes"); return (a && a.calendars) || {}; },
+  setCalendar: async (alias, id) => {
+    const a = (await getDoc("ajustes")) || {}, cals = {...(a.calendars||{})};
+    if(id) cals[alias] = id; else delete cals[alias];
+    await setDoc("ajustes", {...a, calendars:cals});
+  },
   events: async (alias, startTime, endTime) => {
     const id = await calendarId(alias);
     if(!id) return [];

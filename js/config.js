@@ -6,14 +6,15 @@ export const CLIENT_ID = "402100313967-ltlsf690uahlgo3tb64lifpm5sk7pkmt.apps.goo
 
 // Los calendarios se piden por alias. Sus ID reales se guardan en tus datos de Drive
 // (los trae la exportación del tracker de Claude), así no se publican en este repositorio.
+// Se eligen en ⚙ → "Mis calendarios" o llegan con la exportación de Claude.
 export const CALS = [
-  {id:"primary", kind:"main"},
-  {id:"deporte", kind:"sport"},
-  {id:"side", kind:"side"},
-  {id:"aprendizaje", kind:"learn"},
-  {id:"eventos", kind:"events"},
-  {id:"opcional", kind:"optional"},
-  {id:"informativo", kind:"info"}
+  {id:"primary", kind:"main", label:"principal"},
+  {id:"deporte", kind:"sport", label:"deporte (se marcan como entrenos)"},
+  {id:"side", kind:"side", label:"side projects"},
+  {id:"aprendizaje", kind:"learn", label:"formación y charlas"},
+  {id:"eventos", kind:"events", label:"eventos y viajes"},
+  {id:"opcional", kind:"optional", label:"opcionales (salen con \"(?)\")"},
+  {id:"informativo", kind:"info", label:"informativo (solo algunos se marcan)"}
 ];
 
 export const LEVELS = [{v:3,t:"completa",c:"var(--c3)"},{v:2,t:"media",c:"var(--c2)"},{v:1,t:"mínima",c:"var(--c1)"}];

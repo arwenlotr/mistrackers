@@ -38,7 +38,10 @@ export function loadCalendar(k){
     S.calLoadedFor = k;
     S.calEvents = res.filter(r=>r.evs).flatMap(r=>r.evs.filter(e=>e.status!=="cancelled" && e.start).map(e=>({e, cal:r.cal})))
       .sort((a,b)=>(a.e.start.dateTime||a.e.start.date||"").localeCompare(b.e.start.dateTime||b.e.start.date||""));
-    $("#calHint").textContent = S.calEvents.length ? "toca el círculo cuando lo hayas hecho" : "no hay nada en tu agenda este día";
+    let missing = 0;
+    try{ const cals = await api.getCalendars(); missing = CALS.filter(c=>c.kind!=="main" && !cals[c.id]).length; }catch(_){ }
+    $("#calHint").textContent = (S.calEvents.length ? "toca el círculo cuando lo hayas hecho" : "no hay nada en tu agenda este día") +
+      (missing ? ` · faltan ${missing} calendarios: elígelos en ⚙` : "");
     paintEvents();
   };
   calTimer = setInterval(run, 120000);
