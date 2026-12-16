@@ -111,7 +111,7 @@ export async function openDay(k){
   S.day = k; S.ready = false; S.doc = {}; document.body.classList.add("loading");
   $("#dayTitle").textContent = titleFor(k); paint();
   loadCalendar(k);
-  if(!configured()) return;
+  if(!configured()){ status("Conecta con Google para ver y guardar tus días."); return; }
   const seq = ++loadSeq;
   try{
     await saving;

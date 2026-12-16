@@ -1,7 +1,11 @@
 // Configuración del tracker: listas, colores y calendarios.
 
-// Los calendarios se piden por alias. Sus ID reales están en la pestaña "calendarios"
-// de tu Google Sheet (la crea el script), así no se publican en este repositorio.
+// ID de cliente OAuth de Google Cloud (es público: identifica la app, no da acceso a nada).
+// Si está vacío, se puede pegar en ⚙.
+export const CLIENT_ID = "";
+
+// Los calendarios se piden por alias. Sus ID reales se guardan en tus datos de Drive
+// (los trae la exportación del tracker de Claude), así no se publican en este repositorio.
 export const CALS = [
   {id:"primary", kind:"main"},
   {id:"deporte", kind:"sport"},
@@ -11,8 +15,6 @@ export const CALS = [
   {id:"opcional", kind:"optional"},
   {id:"informativo", kind:"info"}
 ];
-// Calendario donde el script copia tus Google Tasks
-export const GT_CAL = "Tareas de Google";
 
 export const LEVELS = [{v:3,t:"completa",c:"var(--c3)"},{v:2,t:"media",c:"var(--c2)"},{v:1,t:"mínima",c:"var(--c1)"}];
 export const MORNING = [["shot","ginger shot + vitaminas"],["prior","prioridades (AP)"],["facial","limpieza facial"],["medit","meditar"],["mov","estiramientos + suburis"]];

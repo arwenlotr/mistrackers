@@ -1,66 +1,81 @@
-// Ajustes (⚙): conexión con tu script, importar la copia de Claude y sincronizar.
+// Ajustes (⚙) y conexión con Google: ID de cliente, conectar, importar la exportación de Claude y sincronizar.
 import {$, status} from "./util.js";
 import {S} from "./estado.js";
-import {api, getCfg, setCfg, configured} from "./api.js";
+import {api, configured} from "./api.js";
+import {CLIENT_ID} from "./config.js";
+import {clientId, setClientId, initGoogle, connect, disconnect, everConnected, onAuthChange} from "./google.js";
+import {resetStore} from "./store.js";
 import {refreshDay} from "./hoy.js";
 import {loadCalendar} from "./agenda.js";
 import {loadTasks, loadGTasks} from "./tareas.js";
 
-const URL_RE = /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/;
+const CLIENT_RE = /^[\w-]+\.apps\.googleusercontent\.com$/;
+
+function paintAuth(){
+  const on = configured();
+  $("#gBtn").hidden = on;
+  $("#gOut").hidden = !on;
+  $("#clientRow").hidden = !!CLIENT_ID;
+}
+
+async function doConnect(){
+  try{ status("Conectando con Google…"); await connect(); status("Conectado con Google ✓"); }
+  catch(e){ status("No se ha podido conectar: " + e.message); throw e; }
+}
 
 export function buildSettings(onConnected){
-  const c = getCfg();
-  $("#scriptUrl").value = c.url || "";
-  $("#scriptToken").value = c.token || "";
+  $("#clientId").value = clientId();
   $("#cfgBtn").onclick = ()=>{ $("#cfg").hidden = !$("#cfg").hidden; };
+  paintAuth();
 
-  $("#cfgSave").onclick = async ()=>{
-    const url = $("#scriptUrl").value.trim(), token = $("#scriptToken").value.trim();
-    if(!URL_RE.test(url)){ status("Esa URL no es la de la app web: empieza por https://script.google.com/macros/s/ y acaba en /exec."); return; }
-    if(!token){ status("Falta la clave (sale en el registro al ejecutar instalarApi)."); return; }
-    setCfg({url, token});
-    status("Probando la conexión…");
-    try{ await api.ping(); status("Conectado con tu script ✓"); $("#cfg").hidden = true; onConnected(); }
-    catch(e){ status("No he podido conectar: " + e.message); }
-  };
+  $("#clientId").addEventListener("change", async e=>{
+    const v = e.target.value.trim();
+    if(v && !CLIENT_RE.test(v)){ status("Ese no parece un ID de cliente: acaba en .apps.googleusercontent.com"); return; }
+    setClientId(v);
+    try{ await initGoogle(); status("ID de cliente guardado ✓ Ahora pulsa \"Conectar con Google\"."); }
+    catch(err){ status(err.message); }
+  });
+  $("#gBtn").onclick = ()=>doConnect().catch(()=>{});
+  $("#gOut").onclick = ()=>{ disconnect(); resetStore(); status("Desconectado de Google."); };
 
-  // importar la exportación del artefacto de Claude: configura la conexión y los calendarios y trae tus datos
+  // cuando el permiso caduca (cada hora), el primer toque en la página lo renueva sin preguntar
+  document.addEventListener("pointerdown", e=>{
+    if(configured() || !everConnected() || e.target.closest("#cfg")) return;
+    connect().catch(()=>{});
+  }, true);
+
+  onAuthChange(on=>{ paintAuth(); if(on){ resetStore(); onConnected(); } });
+
+  // importar la exportación del tracker de Claude: tus datos y los ID de tus calendarios
   $("#importFile").addEventListener("change", async e=>{
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if(!f) return;
+    if(!configured()){ status("Primero conecta con Google."); return; }
     let data; try{ data = JSON.parse(await f.text()); }catch(_){ status("Ese archivo no es un JSON válido."); return; }
-    if(!data || typeof data!=="object"){ status("No encuentro datos del tracker en ese archivo."); return; }
-    const cfg = data.config || {}, hecho = [];
+    if(!data || typeof data!=="object" || (!data.docs && !data.config)){ status("No encuentro datos del tracker en ese archivo."); return; }
+    status("Importando…");
     try{
-      if(cfg.apiUrl || cfg.token){
-        const url = String(cfg.apiUrl||"").trim() || getCfg().url, token = String(cfg.token||"").trim() || getCfg().token;
-        if(cfg.apiUrl && !URL_RE.test(url)){ status("La URL de la API del archivo no es válida: debe acabar en /exec."); return; }
-        setCfg({url, token});
-        $("#scriptUrl").value = url; $("#scriptToken").value = token || "";
-      }
-      if(!configured()){ status("El archivo no trae la URL y la clave de la API: pégalas arriba y vuelve a importar."); $("#cfg").hidden = false; return; }
-      status("Conectando con tu script…");
-      await api.ping(); hecho.push("conexión");
-      if(cfg.calendars && Object.keys(cfg.calendars).length){
-        const r = await api.setCalendars(cfg.calendars); hecho.push(`${r.calendarios} calendarios`);
-      }
-      if(data.docs && typeof data.docs==="object"){
-        const r = await api.importar(data.docs); hecho.push(`${r.importados} documentos`);
-      }
-      status(`Importado: ${hecho.join(", ")} ✓`); $("#cfg").hidden = true; onConnected();
-    }catch(err){ status((hecho.length ? `Hecho: ${hecho.join(", ")}. ` : "") + "Ha fallado: " + err.message); }
+      const r = await api.importar(data.docs, data.config && data.config.calendars);
+      status(`Importado: ${r.importados} documentos y ${r.calendarios} calendarios ✓`);
+      $("#cfg").hidden = true; onConnected();
+    }catch(err){ status("No se ha podido importar: " + err.message); }
   });
 
   $("#syncBtn").addEventListener("click", syncNow);
   let last = Date.now();
   document.addEventListener("visibilitychange", ()=>{
-    if(!document.hidden && Date.now()-last>60000){ last = Date.now(); refreshDay(); loadTasks(); loadCalendar(S.day); loadGTasks(); }
+    if(!document.hidden && configured() && Date.now()-last>60000){ last = Date.now(); syncNow(); }
   });
+
+  initGoogle().then(ok=>{
+    if(!ok){ $("#cfg").hidden = false; status("Para empezar, pega en ⚙ tu ID de cliente de Google."); }
+    else if(!configured()) status(everConnected() ? "Toca la página o pulsa \"Conectar con Google\" para seguir." : "Pulsa \"Conectar con Google\" para empezar.");
+  }, err=>status(err.message));
 }
 
-// ejecuta el script (Google Tasks → calendario) y vuelve a leer todo; tus marcas se mantienen
+// vuelve a leer todo de Google; tus marcas y notas se mantienen
 export async function syncNow(){
-  if(!configured()){ $("#cfg").hidden = false; status("Conecta tu script para sincronizar."); return; }
+  if(!configured()){ status("Conecta con Google para sincronizar."); return; }
   const btn = $("#syncBtn");
   btn.disabled = true; btn.textContent = "↻ sincronizando…"; status("Sincronizando con Google…");
   let ok = true;

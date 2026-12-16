@@ -1,7 +1,6 @@
 // Arranque: rutas (#hoy, #semana, #mes) y carga inicial.
 import {$, status} from "./util.js";
 import {S} from "./estado.js";
-import {configured} from "./api.js";
 import {buildToday, openDay, saveAndWait} from "./hoy.js";
 import {buildTasks, loadTasks, loadGTasks} from "./tareas.js";
 import {buildSummary, showWeek, showMonth} from "./resumen.js";
@@ -26,10 +25,6 @@ function loadAll(){
 buildToday(); buildTasks(); buildSummary(); buildSettings(loadAll);
 window.addEventListener("hashchange", showRoute);
 showRoute();
-if(!configured()){
-  $("#cfg").hidden = false;
-  status("Para empezar, conecta tu script de Google en ⚙.");
-}
 loadAll();
 
 // ---------------- actualizaciones de la app ----------------

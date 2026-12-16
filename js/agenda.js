@@ -1,4 +1,4 @@
-// "Mi agenda": eventos del día leídos de Google Calendar a través del script.
+// "Mi agenda": eventos del día de Google Calendar y tus Google Tasks con esa fecha.
 import {CALS} from "./config.js";
 import {$, key, fromKey, addDays, get, setPath, hm, evDate, cleanId} from "./util.js";
 import {S} from "./estado.js";
@@ -22,7 +22,7 @@ export function evKind(ev, cal){
 export function loadCalendar(k){
   clearInterval(calTimer);
   S.calEvents = []; S.calLoadedFor = null; $("#events").textContent = "";
-  if(!configured()){ $("#calHint").textContent = "Conecta tu script en ⚙ para ver tu agenda."; return Promise.resolve(); }
+  if(!configured()){ $("#calHint").textContent = "Conecta con Google para ver tu agenda."; return Promise.resolve(); }
   $("#calHint").textContent = "Leyendo tu Google Calendar…";
   const seq = ++calSeq;
   const run = async ()=>{
@@ -54,10 +54,12 @@ export function paintEvents(){
   // Google Calendar ya pone las tareas con fecha en tu calendario principal.
   // Se juntan con su copia del calendario "Tareas de Google": una sola línea, con el estado de Google.
   const normT = s => String(s||"").replace(/^✓\s*/,"").trim().toLowerCase();
+  const gtDay = S.gTaskEvents.filter(e=>evDate(e)===S.day).map(e=>({e, cal:{kind:"gtask"}}));
+  const all = [...gtDay, ...S.calEvents];
   const gtBy = new Map();
-  S.calEvents.forEach(x=>{ if(x.cal.kind==="gtask") gtBy.set(evDate(x.e)+"|"+normT(x.e.summary), x); });
+  all.forEach(x=>{ if(x.cal.kind==="gtask") gtBy.set(evDate(x.e)+"|"+normT(x.e.summary), x); });
   const hideGt = new Set();
-  const view = S.calEvents.map(x=>{
+  const view = all.map(x=>{
     const isTask = x.cal.kind!=="gtask" && /tasks\.google\.com\/task\//.test(x.e.description||"");
     if(!isTask) return x;
     const g = gtBy.get(evDate(x.e)+"|"+normT(x.e.summary)) || [...gtBy.values()].find(y=>normT(y.e.summary)===normT(x.e.summary));

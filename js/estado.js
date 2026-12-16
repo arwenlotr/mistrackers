@@ -9,6 +9,7 @@ export const S = {
   calEvents: [],        // eventos del día: [{e, cal}]
   calLoadedFor: null,
   evInfo: {},           // resumen de cada evento pintado, para conservarlo si desaparece de Google
+  gTaskEvents: [],      // Google Tasks con forma de evento (para "Mi agenda")
   tasks: [],            // "mi lista"
   tLoaded: false,
   gtPending: {}         // tareas marcadas aquí que Google aún no ha confirmado

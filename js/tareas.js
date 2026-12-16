@@ -1,9 +1,11 @@
-// "Tareas pendientes": mi lista (guardada en tu hoja) y las Google Tasks que copia el script.
-import {CALS, GT_CAL, MES} from "./config.js";
+// "Tareas pendientes": mi lista (guardada en tu Drive) y tus Google Tasks, leídas directamente.
+import {MES} from "./config.js";
 import {$, key, fromKey, addDays, status, clone, newId} from "./util.js";
 import {S} from "./estado.js";
 import {api, configured} from "./api.js";
-import {loadCalendar} from "./agenda.js";
+import {paintEvents} from "./agenda.js";
+
+const GP = "gt:"; // prefijo del gid de las tareas que vienen de Google Tasks
 
 let gtTimer = null, pendingImport = null, tSaving = 0;
 
@@ -22,7 +24,7 @@ export function onTaskClick(b){
     const t = S.tasks.find(x=>x.id===b.dataset.task);
     if(t && S.tLoaded){
       t.done = !t.done; saveTasks();
-      if(t.gid && t.gid.startsWith("cal:")){ const g=t.gid.slice(4); S.gtPending[g]={on:t.done, until:Date.now()+180000}; pushTaskState(g, t.done); }
+      if(t.gid && t.gid.startsWith(GP)){ const g=t.gid.slice(GP.length); S.gtPending[g]={on:t.done, until:Date.now()+180000}; pushTaskState(g, t.done); }
     }
     return true;
   }
@@ -34,13 +36,13 @@ export function onTaskClick(b){
 // una tarea de Google marcada desde "Mi agenda"
 export function onAgendaTask(g, on){
   S.gtPending[g] = {on, until:Date.now()+180000};
-  const lt = S.tasks.find(t=>t.gid==="cal:"+g);
+  const lt = S.tasks.find(t=>t.gid===GP+g);
   if(lt && S.tLoaded && lt.done!==on){ lt.done = on; saveTasks(); }
   pushTaskState(g, on);
 }
 
 export async function loadTasks(){
-  if(!configured()){ $("#taskHint").textContent = "Conecta tu script en ⚙ para guardar tus tareas."; return; }
+  if(!configured()){ $("#taskHint").textContent = "Conecta con Google para guardar tus tareas."; return; }
   if(tSaving) return;
   try{
     const x = await api.get("tareas");
@@ -71,7 +73,7 @@ function paintTasks(){
   $("#taskHint").textContent = !S.tLoaded ? "Cargando tus tareas…" : !S.tasks.length ? "escribe lo que tienes pendiente" : left ? `${left} ${left===1?"pendiente":"pendientes"} · toca el círculo al terminar` : "¡todo hecho! ✨";
   list.forEach(t=>{
     const li = document.createElement("li");
-    const fromGoogle = t.gid && t.gid.startsWith("cal:");
+    const fromGoogle = t.gid && t.gid.startsWith(GP);
     const b = document.createElement("button"); b.className="dot"; b.dataset.task=t.id;
     b.style.setProperty("--sel", fromGoogle ? "#c9b6e4" : "#e9c7d1");
     b.setAttribute("aria-pressed", t.done?"true":"false"); b.setAttribute("aria-label", t.done?"marcar como pendiente":"marcar como hecha");
@@ -91,34 +93,26 @@ function paintTasks(){
   $("#taskIn").disabled = !S.tLoaded;
 }
 
-// ---------------- Google Tasks (copiadas por el script al calendario "Tareas de Google") ----------------
+// ---------------- Google Tasks ----------------
 export async function loadGTasks(){
   clearTimeout(gtTimer);
-  if(!configured()){ $("#gHint").textContent = "Conecta tu script en ⚙ para ver tus tareas de Google."; return; }
+  if(!configured()){ $("#gHint").textContent = "Conecta con Google para ver tus Google Tasks."; return; }
   gtTimer = setTimeout(loadGTasks, 300000);
   try{
-    const cals = await api.calendars();
-    const c = cals.find(x=>(x.summary||"").trim()===GT_CAL);
-    if(!c){ $("#gHint").textContent = "Aún no existe el calendario \"Tareas de Google\": ejecuta \"instalar\" en el script."; return; }
-    const g = CALS.find(x=>x.kind==="gtask");
-    if(!g){ CALS.push({id:c.id, kind:"gtask"}); loadCalendar(S.day); }
-    else if(g.id!==c.id){ g.id = c.id; loadCalendar(S.day); }
-    const t = new Date();
-    const evs = await api.events(c.id, key(addDays(t,-365))+"T00:00:00", key(addDays(t,730))+"T00:00:00");
-    paintGTasks(evs.filter(e=>e.status!=="cancelled" && e.start));
-  }catch(e){ $("#gHint").textContent = "No puedo leer tus tareas de Google ahora."; }
-}
-function paintGTasks(evs){
-  autoImport(evs);
-  const n = evs.filter(e=>!/^✓/.test(e.summary||"")).length;
-  $("#gHint").textContent = `sincronizadas · ${n} ${n===1?"pendiente":"pendientes"} en Google, ya están en mi lista`;
+    const evs = await api.gTasks();
+    S.gTaskEvents = evs;
+    autoImport(evs);
+    const n = evs.filter(e=>!/^✓/.test(e.summary||"")).length;
+    $("#gHint").textContent = `sincronizadas · ${n} ${n===1?"pendiente":"pendientes"} en Google, ya están en mi lista`;
+    paintEvents();
+  }catch(e){ $("#gHint").textContent = "No puedo leer tus Google Tasks ahora."; }
 }
 
-// marca o desmarca la tarea en Google Tasks a través del script
+// marca o desmarca la tarea en Google Tasks
 function pushTaskState(eid, on){
-  if(!configured()){ status("Marcada aquí. Conecta tu script en ⚙ para marcarla también en Google."); return; }
+  if(!configured()){ status("Marcada aquí. Conecta con Google para marcarla también en Google Tasks."); return; }
   status(on ? "Marcando como completada en Google…" : "Volviendo a dejarla pendiente en Google…");
-  api.markTask(eid, on).then(()=>{ status("Google Tasks actualizado ✓"); loadGTasks(); loadCalendar(S.day); },
+  api.markTask(eid, on).then(()=>{ status("Google Tasks actualizado ✓"); loadGTasks(); },
     e=>status("No he podido cambiarla en Google: " + e.message));
 }
 
@@ -127,7 +121,7 @@ function pushTaskState(eid, on){
 function autoImport(evs){
   if(!S.tLoaded){ pendingImport = evs; return; }
   const dOf = e => e.start.date || (e.start.dateTime||"").slice(0,10);
-  const live = new Map(evs.map(e=>["cal:"+e.id, e]));
+  const live = new Map(evs.map(e=>[GP+e.id, e]));
   let changed = false;
   // duplicados: copias antiguas con el mismo título que una tarea de Google actual
   const norm = s => String(s||"").replace(/^✓\s*/,"").replace(/\s*\(para el \d+\/\d+\)$/,"").trim().toLowerCase();

@@ -24,17 +24,17 @@
     <a href="#semana" id="n-semana">Semana</a>
     <a href="#mes" id="n-mes">Mes</a>
   </nav>
-  <button id="syncBtn" type="button" title="Ejecuta tu script y vuelve a leer tu agenda y tus tareas de Google. Lo que has marcado aquí no se toca." style="padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--acc);color:#222;font-size:22px;min-height:44px">↻ sincronizar</button>
+  <button id="syncBtn" type="button" title="Vuelve a leer tus datos, tu agenda y tus tareas de Google. Lo que has marcado aquí no se toca." style="padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--acc);color:#222;font-size:22px;min-height:44px">↻ sincronizar</button>
+  <button id="gBtn" type="button" hidden style="padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;background:none;font-size:22px;min-height:44px">Conectar con Google</button>
   <button id="cfgBtn" type="button" aria-label="Ajustes de sincronización" title="Ajustes de sincronización" style="width:44px;height:44px;border:1.5px solid var(--ink);border-radius:50%;background:none;font-size:22px">⚙</button>
 </header>
 <div id="cfg" hidden style="max-width:1100px;margin:0 auto;padding:4px 16px">
-  <label class="f">URL de la app web del script <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1 1 280px" autocomplete="off"></label>
-  <label class="f">clave <input type="password" id="scriptToken" style="flex:1 1 200px" autocomplete="off"></label>
+  <label class="f" id="clientRow">ID de cliente de Google <input type="text" id="clientId" placeholder="….apps.googleusercontent.com" style="flex:1 1 280px" autocomplete="off"></label>
   <div class="row">
-    <button class="chip" id="cfgSave" type="button">guardar y probar</button>
     <label class="chip" style="cursor:pointer">↑ importar exportación de Claude<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    <button class="chip" id="gOut" type="button" hidden>desconectar de Google</button>
   </div>
-  <p class="hint" style="font-size:17px">importa el archivo exportado del tracker de Claude y se configura todo, o pega la URL y la clave a mano · se guardan solo en este navegador</p>
+  <p class="hint" style="font-size:17px">tus datos se guardan en una carpeta oculta de tu Google Drive; la importación trae tus días, tus tareas y los ID de tus calendarios</p>
 </div>
 <div class="wave"></div>
 <p id="status" role="status">Cargando tus datos…</p>
