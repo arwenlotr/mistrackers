@@ -29,6 +29,8 @@ apps-script/tareas.gs   solo para el tracker de Claude (la web no lo necesita)
 
 ## Puesta en marcha
 
+Guía completa para rehacerlo todo desde cero: [docs/CONFIGURACION.md](docs/CONFIGURACION.md).
+
 1. **ID de cliente de Google** (una vez, en console.cloud.google.com):
    - Crea un proyecto y activa **Google Calendar API**, **Google Tasks API** y **Google Drive API**.
    - **Pantalla de consentimiento de OAuth**: tipo "Externo", estado "Prueba", y añádete como usuario de prueba.
