@@ -1,5 +1,5 @@
 // "Mi agenda": eventos del día de Google Calendar y tus Google Tasks con esa fecha.
-import {CALS} from "./config.js";
+import {CALS, MORNING, NIGHT} from "./config.js";
 import {$, key, fromKey, addDays, get, setPath, hm, evDate, cleanId} from "./util.js";
 import {S} from "./estado.js";
 import {api, configured} from "./api.js";
@@ -43,6 +43,19 @@ export function loadCalendar(k){
   };
   calTimer = setInterval(run, 120000);
   return run();
+}
+
+// progreso de una rutina según los checks del apartado de rutinas:
+// todo hecho → ✓, la mitad o más → medio círculo, algo → punto, nada → círculo vacío
+function routineMark(kind){
+  const items = kind==="morning" ? MORNING : NIGHT;
+  const done = items.filter(([k])=>get(S.doc, `${kind}.items.${k}`)).length, pct = done / items.length;
+  const state = pct>=1 ? "full" : pct>=0.5 ? "half" : done ? "some" : "none";
+  const sp = document.createElement("span");
+  sp.className = "prog " + state; sp.setAttribute("role","img");
+  sp.setAttribute("aria-label", `${kind==="morning"?"rutina de mañana":"rutina de noche"}: ${done} de ${items.length} hechos`);
+  sp.title = `${done} de ${items.length}`;
+  return sp;
 }
 
 const selColor = k => k==="gtask" ? "#c9b6e4" : k==="comoon" ? "#f7e08a" : k==="sport" ? "#a7d3c0" : "#e9c7d1";
@@ -92,9 +105,11 @@ export function paintEvents(){
       b.setAttribute("aria-label","hecho");
       b.style.setProperty("--sel", selColor(kind));
       li.append(b);
+    } else if(kind==="morning" || kind==="night"){
+      li.append(routineMark(kind));
     } else {
       const sp=document.createElement("span"); sp.style.cssText="width:30px;flex:none;text-align:center";
-      sp.textContent = kind==="morning"?"☀":kind==="night"?"☾":"·"; li.append(sp);
+      sp.textContent = "·"; li.append(sp);
     }
     const time = document.createElement("span"); time.style.cssText="color:var(--soft);width:48px;flex:none"; time.textContent = hm(e.start.dateTime) || "día";
     const txt = document.createElement("span"); txt.style.flex="1";

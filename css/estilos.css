@@ -77,3 +77,9 @@ table.wk{border-collapse:collapse;width:100%;min-width:560px}
 .kpis{display:flex;flex-wrap:wrap;gap:16px}.kpis p{margin:0}
 .items li.opt .rt{color:var(--soft)}
 .items li.opt .rt::after{content:" (opcional)";font-size:.85em}
+/* progreso de las rutinas en "Mi agenda" */
+.prog{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);flex:none;display:flex;align-items:center;justify-content:center}
+.prog.full{background:var(--c3);border-color:#222}
+.prog.full::after{content:"✓";color:#222;font-size:18px}
+.prog.half{background:linear-gradient(90deg,var(--c3) 50%,transparent 50%)}
+.prog.some::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink)}
