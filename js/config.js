@@ -2,7 +2,7 @@
 
 // ID de cliente OAuth de Google Cloud (es público: identifica la app, no da acceso a nada).
 // Si está vacío, se puede pegar en ⚙.
-export const CLIENT_ID = "";
+export const CLIENT_ID = "402100313967-ltlsf690uahlgo3tb64lifpm5sk7pkmt.apps.googleusercontent.com";
 
 // Los calendarios se piden por alias. Sus ID reales se guardan en tus datos de Drive
 // (los trae la exportación del tracker de Claude), así no se publican en este repositorio.
