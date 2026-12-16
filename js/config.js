@@ -1,0 +1,25 @@
+// Configuración del tracker: listas, colores y calendarios.
+
+// Los calendarios se piden por alias. Sus ID reales están en la pestaña "calendarios"
+// de tu Google Sheet (la crea el script), así no se publican en este repositorio.
+export const CALS = [
+  {id:"primary", kind:"main"},
+  {id:"deporte", kind:"sport"},
+  {id:"side", kind:"side"},
+  {id:"aprendizaje", kind:"learn"},
+  {id:"eventos", kind:"events"},
+  {id:"opcional", kind:"optional"},
+  {id:"informativo", kind:"info"}
+];
+// Calendario donde el script copia tus Google Tasks
+export const GT_CAL = "Tareas de Google";
+
+export const LEVELS = [{v:3,t:"completa",c:"var(--c3)"},{v:2,t:"media",c:"var(--c2)"},{v:1,t:"mínima",c:"var(--c1)"}];
+export const MORNING = [["shot","ginger shot + vitaminas"],["prior","prioridades (AP)"],["facial","limpieza facial"],["medit","meditar"],["mov","estiramientos + suburis"]];
+export const NIGHT = [["facial","limpieza facial"],["dopa","diario de dopamina"],["grat","diario de gratitud"],["lect","lectura"]];
+export const ENERGY = [[6,"enérgica","#6fbf8e"],[5,"optimista","#b5d66f"],[4,"normal","#f6dc72"],[3,"cansada","#f6b46c"],[2,"agotada","#ef8a7a"],[1,"quemada","#a98bd1"]];
+export const MOOD = [["genial","#f7c948"],["feliz","#8fd0a8"],["tranquila","#8ec5e8"],["normal","#cfc6b8"],["triste","#8fa2d8"],["ansiosa","#e79ab4"]];
+export const TEAS = ["verde","negro","rooibos","matcha","chai","jengibre"];
+export const DOW = ["L","M","X","J","V","S","D"];
+export const MES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+export const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
