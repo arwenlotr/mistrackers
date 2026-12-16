@@ -22,6 +22,7 @@ export const api = {
   set: (k, data) => call("set", {key:k, data}),
   range: (from, to) => call("range", {from, to}).then(r => r.docs || {}),
   importar: docs => call("importar", {docs}),
+  setCalendars: calendars => call("configurarCalendarios", {calendars}),
   calendars: () => call("calendarios").then(r => r.calendars || []),
   events: (calendarId, startTime, endTime) => call("eventos", {calendarId, startTime, endTime}).then(r => r.events || []),
   sync: () => call("sincronizar"),

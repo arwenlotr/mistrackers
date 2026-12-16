@@ -105,6 +105,21 @@ const ACCIONES = {
     } while (pageToken && events.length < 2500);
     return { events };
   },
+  // guarda en la pestaña "calendarios" los ID que vienen en la exportación del artefacto
+  configurarCalendarios: r => {
+    const cals = r.calendars || {};
+    const sh = SpreadsheetApp.openById(PROPS.getProperty('SHEET_ID')).getSheetByName('calendarios');
+    const vals = sh.getDataRange().getValues();
+    let n = 0;
+    Object.keys(cals).forEach(alias => {
+      const id = String(cals[alias] || '').trim();
+      if (!/^[\w.-]+$/.test(alias) || !/^[^\s@]+@[\w.-]+$/.test(id)) return;
+      const i = vals.findIndex(([a]) => String(a).trim() === alias);
+      if (i > 0) sh.getRange(i + 1, 2).setValue(id); else sh.appendRow([alias, id]);
+      n++;
+    });
+    return { calendarios: n };
+  },
   sincronizar: () => { sincronizar(); return { synced: true }; },
   tarea: r => { marcarTarea(String(r.id), !!r.done); sincronizar(); return { synced: true }; }
 };

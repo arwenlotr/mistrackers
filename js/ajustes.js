@@ -24,16 +24,31 @@ export function buildSettings(onConnected){
     catch(e){ status("No he podido conectar: " + e.message); }
   };
 
+  // importar la exportación del artefacto de Claude: configura la conexión y los calendarios y trae tus datos
   $("#importFile").addEventListener("change", async e=>{
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if(!f) return;
-    if(!configured()){ status("Primero conecta tu script."); return; }
     let data; try{ data = JSON.parse(await f.text()); }catch(_){ status("Ese archivo no es un JSON válido."); return; }
-    const docs = data && data.docs;
-    if(!docs || typeof docs!=="object"){ status("No encuentro datos del tracker en ese archivo."); return; }
-    status("Importando…");
-    try{ const r = await api.importar(docs); status(`${r.importados} documentos importados ✓`); onConnected(); }
-    catch(err){ status("No se ha podido importar: " + err.message); }
+    if(!data || typeof data!=="object"){ status("No encuentro datos del tracker en ese archivo."); return; }
+    const cfg = data.config || {}, hecho = [];
+    try{
+      if(cfg.apiUrl || cfg.token){
+        const url = String(cfg.apiUrl||"").trim() || getCfg().url, token = String(cfg.token||"").trim() || getCfg().token;
+        if(cfg.apiUrl && !URL_RE.test(url)){ status("La URL de la API del archivo no es válida: debe acabar en /exec."); return; }
+        setCfg({url, token});
+        $("#scriptUrl").value = url; $("#scriptToken").value = token || "";
+      }
+      if(!configured()){ status("El archivo no trae la URL y la clave de la API: pégalas arriba y vuelve a importar."); $("#cfg").hidden = false; return; }
+      status("Conectando con tu script…");
+      await api.ping(); hecho.push("conexión");
+      if(cfg.calendars && Object.keys(cfg.calendars).length){
+        const r = await api.setCalendars(cfg.calendars); hecho.push(`${r.calendarios} calendarios`);
+      }
+      if(data.docs && typeof data.docs==="object"){
+        const r = await api.importar(data.docs); hecho.push(`${r.importados} documentos`);
+      }
+      status(`Importado: ${hecho.join(", ")} ✓`); $("#cfg").hidden = true; onConnected();
+    }catch(err){ status((hecho.length ? `Hecho: ${hecho.join(", ")}. ` : "") + "Ha fallado: " + err.message); }
   });
 
   $("#syncBtn").addEventListener("click", syncNow);
