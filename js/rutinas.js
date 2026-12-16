@@ -1,9 +1,7 @@
 // Rutinas según la energía del día.
 // La descripción del evento "Rutina mañana" / "Rutina noche" de tu Google Calendar trae tres versiones:
-//   🔋       → energía alta (enérgica, optimista)
-//   🔋/🪫    → energía media (normal, cansada)
-//   🪫       → energía baja (agotada, quemada)
 // cada una con una lista numerada en el mismo orden que la rutina del tracker.
+// Se muestra la versión del nivel marcado en cada rutina: completa → 🔋, media → 🔋/🪫, mínima → 🪫.
 import {MORNING, NIGHT} from "./config.js";
 import {$, get} from "./util.js";
 import {S} from "./estado.js";
@@ -24,12 +22,8 @@ export function parseVariants(desc){
   return out;
 }
 
-// versión que toca: por la energía marcada hoy; si no hay, por el nivel marcado en la rutina; si no, la completa
-function levelFor(kind){
-  const e = S.doc.energy;
-  if(e) return e>=5 ? 3 : e>=3 ? 2 : 1;
-  return get(S.doc, kind + ".level") || 3;
-}
+// versión que toca: la del nivel marcado en la rutina (completa 🔋, media 🔋/🪫, mínima 🪫); sin nivel, la completa
+const levelFor = kind => get(S.doc, kind + ".level") || 3;
 
 export function paintRoutines(){
   [["morning", MORNING], ["night", NIGHT]].forEach(([kind, base])=>{
@@ -44,7 +38,7 @@ export function paintRoutines(){
       sp.closest("li").classList.toggle("opt", opt);
     });
     const hint = $(`#${kind}Var`);
-    const why = S.doc.energy ? " según tu energía de hoy" : get(S.doc, kind+".level") ? " según el nivel marcado" : " · marca tu energía para ajustarla";
+    const why = get(S.doc, kind+".level") ? "" : " · elige completa, media o mínima para cambiarla";
     hint.textContent = list ? `versión ${LABEL[lvl]}${why}` : "";
   });
 }
