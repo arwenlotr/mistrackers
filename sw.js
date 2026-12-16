@@ -1,6 +1,8 @@
 // Service worker: guarda la app para abrirla rápido y sin conexión.
 // Los datos siempre van al script de Google (no se guardan aquí).
-const CACHE = "mistrackers-v1";
+// Cambia VERSION en cada subida: así la app abierta detecta la versión nueva y ofrece recargar.
+const VERSION = "2026-12-16.2";
+const CACHE = "mistrackers-" + VERSION;
 const APP = [
   "./", "index.html", "manifest.webmanifest", "css/estilos.css",
   "js/main.js", "js/config.js", "js/util.js", "js/api.js", "js/estado.js",
@@ -15,14 +17,16 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
-// Archivos de la app: primero la red (para tener siempre la última versión) y, sin conexión, la copia.
+// Archivos de la app: primero la red y, sin conexión, la copia guardada.
+// cache:"no-cache" obliga a preguntar a GitHub Pages si hay cambios (su caché HTTP dura 10 min).
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  const key = url.origin + url.pathname;
   e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    fetch(key, {cache: "no-cache", credentials: "same-origin"}).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return r;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match("index.html")))
+    }).catch(() => caches.match(key).then(r => r || caches.match(new URL("index.html", self.registration.scope).href)))
   );
 });

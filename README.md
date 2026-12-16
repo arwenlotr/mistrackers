@@ -38,6 +38,10 @@ apps-script/api.gs      API del tracker: guarda en tu Google Sheet y lee Calenda
 3. **Datos de la versión de Claude**: en ⚙, "importar copia de datos" con el JSON exportado.
 4. **Instalar**: en el móvil, "Añadir a pantalla de inicio"; en Chrome o Edge, el icono de instalar de la barra de direcciones.
 
+## Actualizaciones de la app
+
+Cada vez que se sube un cambio hay que subir `VERSION` en `sw.js`. La app instalada lo detecta al abrirla o al volver a ella, muestra "↻ actualizar a la versión nueva" y, si no lo pulsas, se actualiza sola la próxima vez que sales de la app, después de guardar lo pendiente. Los archivos se piden siempre a la red (sin la caché de 10 minutos de GitHub Pages) y la copia guardada solo se usa sin conexión.
+
 ## Privacidad
 
 Nada privado va en este repositorio: ni los ID de calendario (viven en tu hoja), ni la URL del script, ni la clave (viven en tu navegador), ni tus datos (viven en tu Google Sheet).

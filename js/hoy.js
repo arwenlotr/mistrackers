@@ -101,6 +101,9 @@ export function flush(){
   }).finally(()=>{ inflight--; });
 }
 
+// guarda lo pendiente y espera a que termine (para recargar sin perder nada)
+export function saveAndWait(){ clearTimeout(saveTimer); flush(); return saving; }
+
 // ---------------- cambiar de día ----------------
 function titleFor(k){ const d=fromKey(k), t=key(new Date()); const base=`${DIAS[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}`; return k===t ? "Hoy, "+base : base; }
 export async function openDay(k){

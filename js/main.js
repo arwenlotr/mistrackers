@@ -2,7 +2,7 @@
 import {$, status} from "./util.js";
 import {S} from "./estado.js";
 import {configured} from "./api.js";
-import {buildToday, openDay} from "./hoy.js";
+import {buildToday, openDay, saveAndWait} from "./hoy.js";
 import {buildTasks, loadTasks, loadGTasks} from "./tareas.js";
 import {buildSummary, showWeek, showMonth} from "./resumen.js";
 import {buildSettings} from "./ajustes.js";
@@ -32,4 +32,23 @@ if(!configured()){
 }
 loadAll();
 
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+// ---------------- actualizaciones de la app ----------------
+// Busca versión nueva al abrir y cada vez que vuelves a la app; si la hay, recarga sin perder nada.
+if("serviceWorker" in navigator){
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if(!hadController || reloading) return; // primera instalación: nada que recargar
+    const btn = $("#updBtn"); btn.hidden = false;
+    status("Hay una versión nueva del tracker.");
+    const apply = ()=>{ if(reloading) return; reloading = true; status("Actualizando…"); saveAndWait().finally(()=>location.reload()); };
+    btn.onclick = apply;
+    // si no la aplicas tú, se aplica sola cuando sales de la app (guardando antes lo pendiente)
+    document.addEventListener("visibilitychange", ()=>{ if(document.hidden) apply(); });
+  });
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    const check = ()=>reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) check(); });
+    setInterval(check, 30*60*1000);
+  }).catch(()=>{});
+}
