@@ -1,10 +1,10 @@
 // "Mi agenda": eventos del día de Google Calendar y tus Google Tasks con esa fecha.
-import {CALS, MORNING, NIGHT} from "./config.js";
+import {CALS} from "./config.js";
 import {$, key, fromKey, addDays, get, setPath, hm, evDate, cleanId} from "./util.js";
 import {S} from "./estado.js";
 import {api, configured} from "./api.js";
 import {scheduleSave} from "./hoy.js";
-import {paintRoutines} from "./rutinas.js";
+import {paintRoutines, stepKeys} from "./rutinas.js";
 
 let calTimer = null, calSeq = 0;
 
@@ -48,8 +48,8 @@ export function loadCalendar(k){
 // progreso de una rutina según los checks del apartado de rutinas:
 // todo hecho → ✓, la mitad o más → medio círculo, algo → punto, nada → círculo vacío
 function routineMark(kind){
-  const items = kind==="morning" ? MORNING : NIGHT;
-  const done = items.filter(([k])=>get(S.doc, `${kind}.items.${k}`)).length, pct = done / items.length;
+  const items = stepKeys(kind);
+  const done = items.filter(k=>get(S.doc, `${kind}.items.${k}`)).length, pct = done / items.length;
   const state = pct>=1 ? "full" : pct>=0.5 ? "half" : done ? "some" : "none";
   const sp = document.createElement("span");
   sp.className = "prog " + state; sp.setAttribute("role","img");
@@ -64,6 +64,7 @@ export function paintEvents(){
   const ul = $("#events");
   if(document.activeElement && ul.contains(document.activeElement) && document.activeElement.dataset.hours) return;
   ul.textContent = ""; S.evInfo = {};
+  paintRoutines();
   const doc = S.doc;
   // Google Calendar ya pone las tareas con fecha en tu calendario principal.
   // Se juntan con su copia del calendario "Tareas de Google": una sola línea, con el estado de Google.
@@ -147,5 +148,4 @@ export function paintEvents(){
   $("#cmBlocks").textContent = cm.length;
   $("#cmHours").textContent = String(cm.reduce((a,c)=>a+(Number(c.hours)||0),0)).replace(".",",");
   $("#spDone").textContent = Object.values(doc.sport||{}).filter(Boolean).length;
-  paintRoutines();
 }

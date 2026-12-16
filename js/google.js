@@ -73,7 +73,7 @@ export function disconnect(){
 // fetch a una API de Google con el token
 export async function gfetch(url, opts = {}){
   if(!signedIn()){ if(token){ token = null; emit(); } throw new AuthError(); }
-  const r = await fetch(url, {...opts, headers:{...(opts.headers || {}), Authorization:"Bearer " + token}});
+  const r = await fetch(url, {cache:"no-store", ...opts, headers:{...(opts.headers || {}), Authorization:"Bearer " + token}});
   if(r.status === 401){ token = null; sessionStorage.removeItem(SS_TOKEN); emit(); throw new AuthError(); }
   if(!r.ok){
     let msg = "Google respondió " + r.status;

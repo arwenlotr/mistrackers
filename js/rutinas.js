@@ -25,17 +25,32 @@ export function parseVariants(desc){
 // versión que toca: la del nivel marcado en la rutina (completa 🔋, media 🔋/🪫, mínima 🪫); sin nivel, la completa
 const levelFor = kind => get(S.doc, kind + ".level") || 3;
 
+// claves de los pasos: las de config.js por posición (para semana y mes) y p6, p7… si la descripción trae más
+const keyAt = (base, i) => base[i] ? base[i][0] : "p" + (i+1);
+const shown = {morning: MORNING.length, night: NIGHT.length};
+export const stepKeys = kind => { const base = kind==="morning" ? MORNING : NIGHT; return Array.from({length: shown[kind]}, (_,i)=>keyAt(base, i)); };
+
+// Se repinta cada vez que llegan los eventos del día (al abrir, cada 2 min y al pulsar "↻ sincronizar"),
+// así un cambio en la descripción de Google Calendar se ve en la siguiente lectura.
+// Los checks van por posición (paso 1, paso 2…): si cambias el texto de un paso, su check se mantiene.
 export function paintRoutines(){
   [["morning", MORNING], ["night", NIGHT]].forEach(([kind, base])=>{
     const ev = S.calEvents.find(({e,cal})=>evKind(e,cal)===kind);
     const variants = ev ? parseVariants(ev.e.description) : {};
     const lvl = levelFor(kind), list = variants[lvl];
-    const spans = document.querySelectorAll(`[data-list="${kind}"] .rt`);
-    spans.forEach((sp,i)=>{
-      const txt = (list && list[i]) || base[i][1];
-      const opt = /^\(opcional\)\s*/i.test(txt);
-      sp.textContent = txt.replace(/^\(opcional\)\s*/i, "");
-      sp.closest("li").classList.toggle("opt", opt);
+    const steps = list && list.length ? list : base.map(([,t])=>t);
+    const ul = document.querySelector(`[data-list="${kind}"]`);
+    if(ul.children.length !== steps.length){
+      ul.innerHTML = steps.map((_,i)=>`<li><button class="dot" data-path="${kind}.items.${keyAt(base,i)}" data-bool aria-pressed="false"></button><span class="rt"></span></li>`).join("");
+    }
+    shown[kind] = steps.length;
+    [...ul.children].forEach((li,i)=>{
+      const txt = steps[i], opt = /^\(opcional\)\s*/i.test(txt), clean = txt.replace(/^\(opcional\)\s*/i, "");
+      li.querySelector(".rt").textContent = clean;
+      li.classList.toggle("opt", opt);
+      const b = li.querySelector("button");
+      b.setAttribute("aria-label", clean);
+      b.setAttribute("aria-pressed", get(S.doc, b.dataset.path) ? "true" : "false");
     });
     const hint = $(`#${kind}Var`);
     const why = get(S.doc, kind+".level") ? "" : " · elige completa, media o mínima para cambiarla";
