@@ -14,7 +14,7 @@ export const CALS = [
   {id:"aprendizaje", kind:"learn", label:"formación y charlas"},
   {id:"eventos", kind:"events", label:"eventos y viajes"},
   {id:"opcional", kind:"optional", label:"opcionales (salen con \"(?)\")"},
-  {id:"informativo", kind:"info", label:"informativo (solo algunos se marcan)"}
+  {id:"informativo", kind:"info", label:"citas de mamá (solo taller de memoria y limpiadora-cuidadora son informativos)"}
 ];
 
 export const LEVELS = [{v:3,t:"completa",c:"var(--c3)"},{v:2,t:"media",c:"var(--c2)"},{v:1,t:"mínima",c:"var(--c1)"}];

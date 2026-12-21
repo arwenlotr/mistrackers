@@ -16,7 +16,7 @@ export function evKind(ev, cal){
   if(s.includes("comoon")) return "comoon";
   if(cal.kind==="sport") return "sport";
   // calendario informativo: solo "taller de memoria" y "limpiadora/cuidadora" son informativos; el resto se marca
-  if(cal.kind==="info" && !/taller\s+de\s+memoria|limpiador|cuidador/i.test(s)) return "mom";
+  if(cal.kind==="info" && !/taller\s+(de\s+(la\s+)?)?memoria|limpiador|cuidador/i.test(s)) return "mom";
   return cal.kind;
 }
 
