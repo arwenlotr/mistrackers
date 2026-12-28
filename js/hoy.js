@@ -1,6 +1,6 @@
 // Vista "Hoy": construir los controles, pintar el día y guardarlo.
-import {LEVELS, MORNING, NIGHT, ENERGY, MOOD, TEAS, MES, DIAS} from "./config.js";
-import {$, key, fromKey, addDays, status, get, setPath, clone, sleepHours, battery, face, CUP_SVG} from "./util.js";
+import {LEVELS, MORNING, NIGHT, ENERGY, MOOD, TEAS, DRINKS, MES, DIAS} from "./config.js";
+import {$, key, fromKey, addDays, status, get, setPath, clone, sleepHours, battery, face, CUP_SVG, GLASS_SVG} from "./util.js";
 import {S} from "./estado.js";
 import {api, configured} from "./api.js";
 import {loadCalendar, paintEvents} from "./agenda.js";
@@ -20,6 +20,8 @@ export function buildToday(){
   $("#mood").innerHTML = MOOD.map(([t,c])=>`<button class="chip" data-path="mood" data-str="${t}" style="--sel:${c}" aria-pressed="false">${face(t)}${t}</button>`).join("");
   $("#tea").innerHTML = TEAS.map(t=>`<button class="chip" data-path="tea.${t}" data-bool style="--sel:#d8c3a5" aria-pressed="false">${t}</button>`).join("");
   $("#water").innerHTML = Array.from({length:8},(_,i)=>`<button class="cup" data-water="${i+1}" aria-label="${i+1} ${i?"tazas":"taza"} de té" aria-pressed="false">${CUP_SVG}</button>`).join("");
+  $("#drinkTypes").innerHTML = DRINKS.map(([k,t])=>`<button class="chip" data-path="drink.${k}" data-bool style="--sel:#bfe3f2" aria-pressed="false">${t}</button>`).join("");
+  $("#drinks").innerHTML = Array.from({length:8},(_,i)=>`<button class="glass" data-drink="${i+1}" aria-label="${i+1} ${i?"vasos":"vaso"}" aria-pressed="false">${GLASS_SVG}</button>`).join("");
   $("#incident").dataset.path="incident"; $("#incident").dataset.bool="";
   $("#nap").dataset.path="sleep.nap"; $("#nap").dataset.bool="";
 
@@ -36,6 +38,7 @@ export function buildToday(){
 
 function onClick(e){
   const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.drink){ const n=Number(b.dataset.drink); change("drinks", S.doc.drinks===n ? n-1 : n); return; }
   if(b.dataset.water){ const n=Number(b.dataset.water); change("water", S.doc.water===n ? n-1 : n); return; }
   if(b.dataset.add){ change("suburis", (S.doc.suburis||0)+Number(b.dataset.add)); return; }
   if(b.dataset.ev){
@@ -66,6 +69,7 @@ export function paint(){
   setDotColor('[data-list="morning"]', get(S.doc,"morning.level"));
   setDotColor('[data-list="night"]', get(S.doc,"night.level"));
   document.querySelectorAll("[data-water]").forEach(b=>b.setAttribute("aria-pressed", Number(b.dataset.water)<=(S.doc.water||0)?"true":"false"));
+  document.querySelectorAll("[data-drink]").forEach(b=>b.setAttribute("aria-pressed", Number(b.dataset.drink)<=(S.doc.drinks||0)?"true":"false"));
   fillInput("#bed", get(S.doc,"sleep.bed")||""); fillInput("#wake", get(S.doc,"sleep.wake")||"");
   const sh = sleepHours(S.doc.sleep); $("#sleepH").textContent = sh==null?"–":String(sh).replace(".",",");
   fillInput("#suburis", S.doc.suburis ?? ""); fillInput("#pages", S.doc.pages ?? "");

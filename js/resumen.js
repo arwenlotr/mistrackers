@@ -32,7 +32,8 @@ function renderWeek(){
   rows.push(["coMoon (h)", d=>d.cmHours? String(d.cmHours).replace(".",","):"·"]);
   rows.push(["deporte", d=>d.sportDone? "✓".repeat(Math.min(3,d.sportDone)):"·"]);
   rows.push(["suburis", d=>d.suburis||"·"]);
-  rows.push(["tazas de té", d=>d.water||"·"]);
+  rows.push(["tazas", d=>d.water||"·"]);
+  rows.push(["vasos", d=>d.drinks||"·"]);
   const body = rows.map(([lab,f])=>`<tr><td>${lab}</td>${days.map(dd=>`<td>${f(rangeDocs[key(dd)]||{})}</td>`).join("")}</tr>`).join("");
   $("#weekTable").innerHTML = head + `<tbody>${body}</tbody>`;
 }

@@ -57,6 +57,18 @@ textarea{width:100%;min-height:74px;resize:vertical}
 .cup[aria-pressed=true] .leaf{stroke:#5f8f5a}
 .cup[aria-pressed=true] .steam{opacity:.85;animation:steam 2.4s ease-in-out infinite}
 .cup[aria-pressed=true] .steam.s2{animation-delay:.6s}
+.glass{width:40px;height:48px;border:none;background:none;padding:0;border-radius:10px}
+.glass svg{display:block;overflow:visible}
+.glass .gl{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.glass .liq{fill:transparent;transition:fill .25s}
+.glass .shine{fill:none;stroke:var(--soft);stroke-width:1.2;stroke-linecap:round;opacity:.6}
+.glass .straw,.glass .bub,.glass .lemon{opacity:0;transition:opacity .25s}
+.glass .straw{fill:none;stroke:#e29ab0;stroke-width:2.2;stroke-linecap:round}
+.glass .bub{fill:#fff}
+.glass .lemon{fill:#f6dc72;stroke:var(--ink);stroke-width:1.1}
+.glass[aria-pressed=true] .liq{fill:#9cd0ec}
+.glass[aria-pressed=true] :is(.straw,.lemon){opacity:1}
+.glass[aria-pressed=true] .bub{opacity:.75}
 @keyframes steam{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 .loading .card :is(button,input,textarea){pointer-events:none;opacity:.45}
 .scroll{overflow-x:auto}
