@@ -28,6 +28,7 @@ export function loadCalendar(k){
   const seq = ++calSeq;
   const run = async ()=>{
     const next = key(addDays(fromKey(k),1));
+    try{ await api.findCalendars(CALS); }catch(_){ } // si falla, la agenda sale igual y se reintenta en la próxima lectura
     const res = await Promise.all(CALS.map(cal=>api.events(cal.id, k+"T00:00:00", next+"T00:00:00").then(evs=>({cal, evs}), err=>({cal, err}))));
     if(seq!==calSeq) return;
     const main = res.find(r=>r.cal.kind==="main");

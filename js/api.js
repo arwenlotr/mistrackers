@@ -55,8 +55,18 @@ export const api = {
   getCalendars: async () => { const a = await getDoc("ajustes"); return (a && a.calendars) || {}; },
   setCalendar: async (alias, id) => {
     const a = (await getDoc("ajustes")) || {}, cals = {...(a.calendars||{})};
-    if(id) cals[alias] = id; else delete cals[alias];
+    cals[alias] = id || ""; // "" = "ninguno" elegido a propósito: no se vuelve a buscar por nombre
     await setDoc("ajustes", {...a, calendars:cals});
+  },
+  // calendarios sin elegir que se reconocen por su nombre ("match" en config.js): los guarda en tus ajustes
+  findCalendars: async (cals) => {
+    const cur = await api.getCalendars(), todo = cals.filter(c=>c.match && !(c.id in cur));
+    if(!todo.length) return;
+    const list = await api.calendarList();
+    for(const c of todo){
+      const hit = list.find(x=>c.match.test((x.summary||"").trim()));
+      if(hit) await api.setCalendar(c.id, hit.id);
+    }
   },
   events: async (alias, startTime, endTime) => {
     const id = await calendarId(alias);

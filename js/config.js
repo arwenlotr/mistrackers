@@ -7,9 +7,11 @@ export const CLIENT_ID = "402100313967-ltlsf690uahlgo3tb64lifpm5sk7pkmt.apps.goo
 // Los calendarios se piden por alias. Sus ID reales se guardan en tus datos de Drive
 // (los trae la exportación del tracker de Claude), así no se publican en este repositorio.
 // Se eligen en ⚙ → "Mis calendarios" o llegan con la exportación de Claude.
+// Con "match", si aún no se ha elegido ninguno, se busca solo por el nombre del calendario.
 export const CALS = [
   {id:"primary", kind:"main", label:"principal"},
   {id:"deporte", kind:"sport", label:"deporte (se marcan como entrenos)"},
+  {id:"trabajo", kind:"work", label:"trabajo", match:/^(work|trabajo)$/i},
   {id:"side", kind:"side", label:"side projects"},
   {id:"aprendizaje", kind:"learn", label:"formación y charlas"},
   {id:"eventos", kind:"events", label:"eventos y viajes"},
