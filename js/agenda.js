@@ -15,6 +15,8 @@ export function evKind(ev, cal){
   if(s.includes("rutina noche")) return "night";
   if(s.includes("comoon")) return "comoon";
   if(cal.kind==="sport") return "sport";
+  // turnos de areneros: los de Luis son informativos; los de María se marcan
+  if(/arenero/.test(s) && /\bluis\b/.test(s)) return "info";
   // calendario informativo: solo "taller de memoria" y "limpiadora/cuidadora" son informativos; el resto se marca
   if(cal.kind==="info" && !/taller\s+(de\s+(la\s+)?)?memoria|limpiador|cuidador/i.test(s)) return "mom";
   return cal.kind;
