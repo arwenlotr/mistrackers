@@ -80,5 +80,5 @@ La web no lo necesita. El tracker de Claude no puede leer Google Tasks, así que
 - **"Acceso bloqueado… no ha completado el proceso de verificación"**: añade tu cuenta como usuario de prueba (paso 2.3).
 - **"Error 400: redirect_uri_mismatch" u "origin_mismatch"**: el origen autorizado no coincide. Tiene que ser exactamente `https://arwenlotr.github.io`.
 - **"hace falta aceptar los tres permisos"**: vuelve a conectar y marca las tres casillas.
-- **La agenda sale sin algunos calendarios**: faltan sus ID. Elígelos en ⚙ → "Mis calendarios" (el de trabajo se encuentra solo si se llama "Work" o "Trabajo") o vuelve a importar la exportación de Claude (trae `config.calendars`).
+- **La agenda sale sin algunos calendarios**: se leen todos los de tu cuenta, menos los ocultos en Google Calendar. Los que tienen apartado propio (deporte, citas de mamá…) necesitan su ID para tratarse como tales. Elígelos en ⚙ → "Mis calendarios" (el de trabajo se encuentra solo si se llama "Work" o "Trabajo") o vuelve a importar la exportación de Claude (trae `config.calendars`).
 - **La app instalada no muestra un cambio**: abre la app y pulsa "↻ actualizar a la versión nueva", o ciérrala y vuelve a abrirla.

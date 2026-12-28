@@ -6,7 +6,7 @@ import {api, configured} from "./api.js";
 import {scheduleSave} from "./hoy.js";
 import {paintRoutines, stepKeys} from "./rutinas.js";
 
-let calTimer = null, calSeq = 0;
+let calTimer = null, calSeq = 0, others = []; // others: calendarios sin apartado propio en ⚙
 
 export function evKind(ev, cal){
   if(cal.kind==="gtask") return "gtask";
@@ -20,6 +20,13 @@ export function evKind(ev, cal){
   return cal.kind;
 }
 
+// un mismo evento puede estar en varios calendarios (invitaciones): los calendarios sin apartado propio no lo repiten
+function dropRepeated(list){
+  const extra = x => x.cal.kind==="other" || x.cal.kind==="fest";
+  const seen = new Set(list.filter(x=>!extra(x)).map(x=>x.e.id));
+  return list.filter(x=>{ if(!extra(x)) return true; if(seen.has(x.e.id)) return false; seen.add(x.e.id); return true; });
+}
+
 export function loadCalendar(k){
   clearInterval(calTimer);
   S.calEvents = []; S.calLoadedFor = null; $("#events").textContent = "";
@@ -28,8 +35,9 @@ export function loadCalendar(k){
   const seq = ++calSeq;
   const run = async ()=>{
     const next = key(addDays(fromKey(k),1));
-    try{ await api.findCalendars(CALS); }catch(_){ } // si falla, la agenda sale igual y se reintenta en la próxima lectura
-    const res = await Promise.all(CALS.map(cal=>api.events(cal.id, k+"T00:00:00", next+"T00:00:00").then(evs=>({cal, evs}), err=>({cal, err}))));
+    // si falla, la agenda sale con los calendarios ya conocidos y se reintenta en la próxima lectura
+    try{ const list = await api.calendarList(); await api.findCalendars(CALS, list); others = await api.otherCalendars(list); }catch(_){ }
+    const res = await Promise.all([...CALS, ...others].map(cal=>api.events(cal.id, k+"T00:00:00", next+"T00:00:00").then(evs=>({cal, evs}), err=>({cal, err}))));
     if(seq!==calSeq) return;
     const main = res.find(r=>r.cal.kind==="main");
     if(main && main.err){
@@ -37,7 +45,7 @@ export function loadCalendar(k){
       return;
     }
     S.calLoadedFor = k;
-    S.calEvents = res.filter(r=>r.evs).flatMap(r=>r.evs.filter(e=>e.status!=="cancelled" && e.start).map(e=>({e, cal:r.cal})))
+    S.calEvents = dropRepeated(res.filter(r=>r.evs).flatMap(r=>r.evs.filter(e=>e.status!=="cancelled" && e.start).map(e=>({e, cal:r.cal}))))
       .sort((a,b)=>(a.e.start.dateTime||a.e.start.date||"").localeCompare(b.e.start.dateTime||b.e.start.date||""));
     let missing = 0;
     try{ const cals = await api.getCalendars(); missing = CALS.filter(c=>c.kind!=="main" && !cals[c.id]).length; }catch(_){ }
@@ -91,12 +99,12 @@ export function paintEvents(){
     const kind = evKind(e,cal), id = cleanId(e.id);
     const li = document.createElement("li");
     const optional = kind==="optional" || /\(\?\)/.test(e.summary||"");
-    if(optional || kind==="info") li.style.opacity = ".7";
+    if(optional || kind==="info" || kind==="fest") li.style.opacity = ".7";
     let path = null;
     if(kind==="gtask") path = `gtasks.${id}`;
     else if(kind==="comoon") path = `comoon.${id}.done`;
     else if(kind==="sport") path = `sport.${id}`;
-    else if(kind!=="morning" && kind!=="night" && kind!=="info") path = `events.${id}`;
+    else if(kind!=="morning" && kind!=="night" && kind!=="info" && kind!=="fest") path = `events.${id}`;
     if(path){
       const b=document.createElement("button"); b.className="dot"; b.dataset.ev=path; b.dataset.eid=id;
       S.evInfo[id]={s:e.summary||"(sin título)", t:hm(e.start.dateTime), k:kind, p:path};

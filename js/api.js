@@ -49,7 +49,7 @@ export const api = {
   // calendarios de tu cuenta, para elegirlos en ⚙
   calendarList: async () => {
     const out = []; let pt = "";
-    do{ const r = await gfetch(`${CAL}/users/me/calendarList?maxResults=250${pt?"&pageToken="+pt:""}`); out.push(...(r.items||[]).map(c=>({id:c.id, summary:c.summaryOverride||c.summary}))); pt = r.nextPageToken || ""; }while(pt);
+    do{ const r = await gfetch(`${CAL}/users/me/calendarList?maxResults=250${pt?"&pageToken="+pt:""}`); out.push(...(r.items||[]).map(c=>({id:c.id, summary:c.summaryOverride||c.summary, primary:!!c.primary}))); pt = r.nextPageToken || ""; }while(pt);
     return out;
   },
   getCalendars: async () => { const a = await getDoc("ajustes"); return (a && a.calendars) || {}; },
@@ -59,14 +59,19 @@ export const api = {
     await setDoc("ajustes", {...a, calendars:cals});
   },
   // calendarios sin elegir que se reconocen por su nombre ("match" en config.js): los guarda en tus ajustes
-  findCalendars: async (cals) => {
+  findCalendars: async (cals, list) => {
     const cur = await api.getCalendars(), todo = cals.filter(c=>c.match && !(c.id in cur));
-    if(!todo.length) return;
-    const list = await api.calendarList();
     for(const c of todo){
       const hit = list.find(x=>c.match.test((x.summary||"").trim()));
       if(hit) await api.setCalendar(c.id, hit.id);
     }
+  },
+  // el resto de tus calendarios: los que no tienen apartado propio en ⚙.
+  // Fuera el principal (ya se lee) y la copia de Google Tasks (las tareas se leen directamente)
+  otherCalendars: async (list) => {
+    const used = new Set(Object.values(await api.getCalendars()));
+    return list.filter(c=>!c.primary && !used.has(c.id) && (c.summary||"").trim()!=="Tareas de Google")
+      .map(c=>({id:c.id, kind:/#holiday@/.test(c.id) ? "fest" : "other", label:c.summary}));
   },
   events: async (alias, startTime, endTime) => {
     const id = await calendarId(alias);
